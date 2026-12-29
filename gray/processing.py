@@ -120,8 +120,10 @@ def gen_filepaths(
 
 def fade_file(file_path: Path, formatter: BaseFormatter):
     log.debug("Going to process file %s", file_path)
+    before = file_path.read_bytes() if log.isEnabledFor(logging.INFO) else None
     formatter.process(file_path)
-    log.info("\"%s\" file was processed", file_path)
+    if before is not None and file_path.read_bytes() != before:
+        log.info('Reformatted "%s"', file_path)
 
 
 def worker(

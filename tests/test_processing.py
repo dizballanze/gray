@@ -1,11 +1,29 @@
 """Unittests for gray.processing."""
 
+import logging
 import pathlib
 import re
+from argparse import Namespace
 
 import pytest
 
 from gray import main, processing
+from gray.formatters.trim import TrimFormatter
+
+
+def test_fade_file_reports_only_modified_files(tmp_path, caplog):
+    path = tmp_path / "example.py"
+    path.write_text("x = 1  \n")
+    formatter = TrimFormatter(Namespace(trim_leading_newlines=False))
+
+    with caplog.at_level(logging.INFO, logger=processing.log.name):
+        processing.fade_file(path, formatter)
+        assert path.read_text() == "x = 1\n"
+        assert caplog.messages == [f'Reformatted "{path}"']
+
+        caplog.clear()
+        processing.fade_file(path, formatter)
+        assert not caplog.messages
 
 
 class TestCompilePatterns:
